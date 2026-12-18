@@ -1,0 +1,50 @@
+name: Build Kernel for kirin710
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master ]
+
+jobs:
+  build:
+    name: Build for ${{ matrix.device }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - device: kirin710
+            defconfig: merge_kirin710_defconfig
+
+    steps:
+    - name: Checkout kernel source
+      uses: actions/checkout@v6
+
+    - name: Checkout zipper (AnyKernel3)
+      uses: actions/checkout@v6
+      with:
+        repository: cyberc3dr/AnyKernel3
+        path: zipper
+
+    - name: Build Android Kernel for ${{ matrix.device }}
+      uses: cyberc3dr/android-kernel-actions@a57y17lte
+      id: build
+      env:
+        NAME: ${{ matrix.device }}-kernel
+      with:
+        arch: arm64
+        defconfig: ${{ matrix.defconfig }}
+        image: Image
+
+    - name: Upload build artifact
+      uses: actions/upload-artifact@v6
+      with:
+        name: ${{ matrix.device }}
+        path: zipper/*.zip
+
+    - name: Upload vmlinux and kallsyms
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ matrix.device }}-vmlinux-kallsyms
+        path: |
+          out/vmlinux
+          out/System.map
