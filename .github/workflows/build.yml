@@ -19,12 +19,6 @@ jobs:
     - name: Checkout kernel source
       uses: actions/checkout@v6
 
-    - name: Checkout zipper (AnyKernel3)
-      uses: actions/checkout@v6
-      with:
-        repository: cyberc3dr/AnyKernel3
-        path: zipper
-
     - name: Build Android Kernel for ${{ matrix.device }}
       uses: cyberc3dr/android-kernel-actions@a57y17lte
       id: build
@@ -35,11 +29,11 @@ jobs:
         defconfig: ${{ matrix.defconfig }}
         image: Image
 
-    - name: Upload build artifact
+    - name: Upload raw kernel Image
       uses: actions/upload-artifact@v6
       with:
-        name: ${{ matrix.device }}
-        path: zipper/*.zip
+        name: ${{ matrix.device }}-image
+        path: ${{ steps.build.outputs.outfile }}
 
     - name: Upload vmlinux and kallsyms
       uses: actions/upload-artifact@v7
